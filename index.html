@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biyokimya II: İleri Kimya | Dr. Ersin Gündeğer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #002b5c; /* Akademik Lacivert */
+            --accent: #c0392b; /* Vurgu Kırmızısı */
+            --light-bg: #f8f9fa;
+            --text-color: #2c3e50;
+            --code-bg: #2d3436;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #ecf0f1;
+            color: var(--text-color);
+            margin: 0;
+            line-height: 1.6;
+            display: flex;
+        }
+
+        /* Sol Menü (Sidebar) */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            height: 100vh;
+            position: fixed;
+            padding: 2rem 1rem;
+            color: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-link {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 5px;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            padding-left: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Ana İçerik */
+        .main-content {
+            margin-left: 260px;
+            padding: 40px 60px;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        header {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+            border-top: 5px solid var(--primary);
+        }
+
+        h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--primary); margin: 0; }
+        .subtitle { font-style: italic; color: #7f8c8d; margin-top: 10px; }
+
+        /* Konu Kartları */
+        .topic-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            border-left: 5px solid var(--primary);
+        }
+
+        h2.section-title {
+            color: var(--primary);
+            font-family: 'Playfair Display', serif;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Görsel ve Metin Düzeni */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .diagram-card {
+            background: #fff;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .diagram-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 10px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Mekanizma Kutuları */
+        .mechanism-box {
+            background: #fdfbf7;
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #d35400;
+        }
+
+        /* Canvas (Çizim Alanı) */
+        .canvas-wrapper {
+            background: white;
+            border: 2px dashed #bdc3c7;
+            border-radius: 10px;
+            position: relative;
+            margin-top: 20px;
+            cursor: crosshair;
+        }
+        
+        canvas { display: block; width: 100%; }
+        
+        .tools {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-blue { background: var(--primary); color: white; }
+        .btn-red { background: var(--accent); color: white; }
+        button:hover { opacity: 0.9; }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+            .content-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <h2>CHEM 402</h2>
+        <a href="#xenobiotic" class="nav-link">1. Ksenobiyotik Kimyası</a>
+        <a href="#protein" class="nav-link">2. Peptit Rezonansı</a>
+        <a href="#kinetics" class="nav-link">3. Enzim Kinetiği</a>
+        <a href="#steroid" class="nav-link">4. Steroid & Çizim</a>
+    </nav>
+
+    <div class="main-content">
+        <header>
+            <h1>Biyokimya II: Yapı ve Reaktivite</h1>
+            <p class="subtitle">Dr. Ersin Gündeğer | Kimya Bölümü 4. Sınıf Özel Notları</p>
+        </header>
+
+        <section id="xenobiotic" class="topic-section">
+            <h2 class="section-title">1. Sitokrom P450: Radikalik Mekanizma</h2>
+            
+            <div class="content-grid">
+                <div>
+                    <p>Biyotransformasyon, basit bir biyolojik süreç değil, bir <strong>organik kimya laboratuvarıdır</strong>. Ana oyuncu CYP450 enzimi, "Oxygen Rebound" (Oksijen Sekmesi) mekanizmasını kullanır.</p>
+                    
+                    <div class="mechanism-box">
+                        <strong>Reaksiyon Denklemi:</strong><br>
+                        R-H + O₂ + NADPH + H⁺ → R-OH + H₂O + NADP⁺
+                    </div>
+                    
+                    <p><strong>Kimyasal Detay:</strong> Enzimin aktif merkezindeki Demir (Fe), moleküler oksijeni aktive ederek yüksek enerjili bir <em>Fe(IV)-oxo (Ferryl)</em> radikali oluşturur. Bu radikal, substratın C-H bağından bir Hidrojen koparır.</p>
+                </div>
+                
+                <div class="diagram-card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Cytochrome_P450_main_reaction.svg/640px-Cytochrome_P450_main_reaction.svg.png" alt="CYP450 Mekanizması">
+                    <div class="diagram-caption">Şekil 1: CYP450 Genel Reaksiyon Şeması</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="protein" class="topic-section">
+            <h2 class="section-title">2. Peptit Bağı ve Düzlemsellik</h2>
+            
+            <div class="content-grid">
+                <div class="diagram-card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Peptidformel_mesomerie.svg/640px-Peptidformel_mesomerie.svg.png" alt="Peptit Rezonansı">
+                    <div class="diagram-caption">Şekil 2: C-N bağının kısmi çift bağ karakteri</div>
+                </div>
+                
+                <div>
+                    <p>Bir kimyager olarak peptit bağını (Amit bağı) sadece bir "bağ" olarak göremezsiniz. Azot üzerindeki yalnız çift elektronlar (lone pair), karbonil karbonuna delokalize olur.</p>
+                    
+                    <div class="mechanism-box">
+                        <strong>Sonuçları:</strong><br>
+                        1. C-N bağı kısalır (1.32 Å).<br>
+                        2. Dönme engellenir (Rijit yapı).<br>
+                        3. 6 atom aynı düzlemde kalır (Planarite).
+                    </div>
+                    <p>Bu düzlemsellik, proteinlerin neden rastgele kıvrılmayıp belirli ikincil yapılar (Alfa heliks, Beta tabaka) oluşturduğunu açıklar.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="kinetics" class="topic-section">
+            <h2 class="section-title">3. Lineerizasyon: Lineweaver-Burk</h2>
+            
+            <p>Michaelis-Menten eğrisini analiz etmek zordur. Kimyacılar veriyi doğrusal hale getirmeyi sever (y = mx + c).</p>
+            
+            <div class="content-grid">
+                <div>
+                    <div class="mechanism-box">
+                        <strong>Denklem:</strong><br>
+                        1/V₀ = (Km/Vmax) * (1/[S]) + (1/Vmax)
+                    </div>
+                    <ul>
+                        <li><strong>Y-Ekseni Kesişimi:</strong> 1/Vmax (Hızı gösterir)</li>
+                        <li><strong>X-Ekseni Kesişimi:</strong> -1/Km (Afiniteyi gösterir)</li>
+                    </ul>
+                    <p><em>Soru:</em> Bir inhibitör eklediniz ve doğrular Y ekseninde kesişti. Bu ne anlama gelir?<br>
+                    <em>Cevap:</em> Vmax değişmedi, demek ki inhibitör substratla yarışıyor (Kompetitif).</p>
+                </div>
+                
+                <div class="diagram-card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Lineweaver-Burke_plot_competitive_inhibition.svg/600px-Lineweaver-Burke_plot_competitive_inhibition.svg.png" alt="LB Grafiği">
+                    <div class="diagram-caption">Şekil 3: Kompetitif İnhibisyon Grafiği</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="steroid" class="topic-section">
+            <h2 class="section-title">4. Steroid İskeleti: Çizim Atölyesi</h2>
+            <p>Steroid kimyasında numaralandırma hayati önem taşır. C3'te hidroksil, C17'de yan zincir bulunur. Aşağıdaki alana <strong>"Siklopentanoperhidrofenantren"</strong> (Steroid çekirdeği) yapısını çizin.</p>
+            
+            <div class="canvas-wrapper">
+                <canvas id="chemCanvas" height="400"></canvas>
+            </div>
+            
+            <div class="tools">
+                <button class="btn-red" onclick="clearCanvas()">Temizle</button>
+                <button class="btn-blue" onclick="toggleRef()">Referansı Göster/Gizle</button>
+            </div>
+
+            <div id="refImage" style="display:none; margin-top:20px; text-align:center;">
+                <h4>Doğru Çizim ve Numaralandırma:</h4>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Cholesterol.svg/640px-Cholesterol.svg.png" style="max-width:80%; border:1px solid #ccc; padding:10px;">
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('chemCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = 400;
+            ctx.strokeStyle = "#2c3e50";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        // İlk yüklemede boyutu ayarla
+        setTimeout(resizeCanvas, 100);
+
+        function start(e) {
+            isDrawing = true;
+            ctx.beginPath();
+            draw(e);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function stop() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stop);
+        canvas.addEventListener('mouseout', stop);
+
+        // Touch Events
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); start(e); });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
+        canvas.addEventListener('touchend', stop);
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function toggleRef() {
+            const ref = document.getElementById('refImage');
+            ref.style.display = ref.style.display === 'none' ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
